@@ -44,11 +44,27 @@ _READ_ONLY_ANALYTICS_SCOPE = (
     "https://www.googleapis.com/auth/analytics.readonly"
 )
 
+# Edit scope for Analytics Admin API (creating custom dimensions, etc.).
+_EDIT_ANALYTICS_SCOPE = "https://www.googleapis.com/auth/analytics.edit"
+
 
 def _create_credentials() -> google.auth.credentials.Credentials:
     """Returns Application Default Credentials with read-only scope."""
     credentials, _ = google.auth.default(scopes=[_READ_ONLY_ANALYTICS_SCOPE])
     return credentials
+
+
+def _create_edit_credentials() -> google.auth.credentials.Credentials:
+    """Returns Application Default Credentials with edit scope."""
+    credentials, _ = google.auth.default(scopes=[_EDIT_ANALYTICS_SCOPE])
+    return credentials
+
+
+def create_admin_api_client_with_edit() -> admin_v1beta.AnalyticsAdminServiceAsyncClient:
+    """Returns Admin API client with edit permissions for write operations."""
+    return admin_v1beta.AnalyticsAdminServiceAsyncClient(
+        client_info=_CLIENT_INFO, credentials=_create_edit_credentials()
+    )
 
 
 def create_admin_api_client() -> admin_v1beta.AnalyticsAdminServiceAsyncClient:

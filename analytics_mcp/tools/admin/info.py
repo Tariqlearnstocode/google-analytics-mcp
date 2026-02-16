@@ -20,6 +20,7 @@ from analytics_mcp.coordinator import mcp
 from analytics_mcp.tools.utils import (
     construct_property_rn,
     create_admin_api_client,
+    create_admin_api_client_with_edit,
     create_admin_alpha_api_client,
     proto_to_dict,
 )
@@ -104,3 +105,40 @@ async def list_property_annotations(
         async for annotation_page in annotations_pager
     ]
     return all_pages
+
+
+@mcp.tool(title="Create a custom dimension for a property")
+async def create_custom_dimension(
+    property_id: int | str,
+    parameter_name: str,
+    display_name: str,
+    scope: str = "EVENT",
+    description: str = "",
+) -> Dict[str, Any]:
+    """Creates a custom dimension for a GA4 property.
+
+    Args:
+        property_id: The Google Analytics property ID. Accepted formats are:
+          - A number
+          - A string consisting of 'properties/' followed by a number
+        parameter_name: The event parameter name (e.g. 'tool', 'location').
+          Must match the parameter name sent from your tracking code.
+        display_name: The display name shown in the GA4 UI (e.g. 'Tool', 'Location').
+        scope: The scope of the dimension. One of 'EVENT', 'USER', or 'ITEM'.
+          Defaults to 'EVENT'.
+        description: Optional description for the custom dimension.
+    """
+    scope_enum = admin_v1beta.CustomDimension.DimensionScope[scope.upper()]
+    custom_dimension = admin_v1beta.CustomDimension(
+        parameter_name=parameter_name,
+        display_name=display_name,
+        scope=scope_enum,
+        description=description,
+    )
+    request = admin_v1beta.CreateCustomDimensionRequest(
+        parent=construct_property_rn(property_id),
+        custom_dimension=custom_dimension,
+    )
+    client = create_admin_api_client_with_edit()
+    response = await client.create_custom_dimension(request=request)
+    return proto_to_dict(response)
