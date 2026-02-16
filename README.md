@@ -1,192 +1,137 @@
-# Google Analytics MCP Server (Experimental)
+# Google Analytics MCP Server (Enhanced Fork)
 
-[![PyPI version](https://img.shields.io/pypi/v/analytics-mcp.svg)](https://pypi.org/project/analytics-mcp/)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![GitHub branch check runs](https://img.shields.io/github/check-runs/googleanalytics/google-analytics-mcp/main)](https://github.com/googleanalytics/google-analytics-mcp/actions?query=branch%3Amain++)
-[![PyPI - Downloads](https://img.shields.io/pypi/dm/analytics-mcp)](https://pypi.org/project/analytics-mcp/)
-[![GitHub stars](https://img.shields.io/github/stars/googleanalytics/google-analytics-mcp?style=social)](https://github.com/googleanalytics/google-analytics-mcp/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/googleanalytics/google-analytics-mcp?style=social)](https://github.com/googleanalytics/google-analytics-mcp/network/members)
-[![YouTube Video Views](https://img.shields.io/youtube/views/PT4wGPxWiRQ)](https://www.youtube.com/watch?v=PT4wGPxWiRQ)
+A fork of [googleanalytics/google-analytics-mcp](https://github.com/googleanalytics/google-analytics-mcp) that adds **write capabilities** to the official read-only server.
 
-This repo contains the source code for running a local
-[MCP](https://modelcontextprotocol.io) server that interacts with APIs for
-[Google Analytics](https://support.google.com/analytics).
+The official Google Analytics MCP server only supports reading data — you can run reports and view property info, but you can't manage your GA4 configuration. This fork adds the ability to create custom dimensions programmatically, so you don't have to manually register each event parameter in the GA4 UI.
 
-Join the discussion and ask questions in the
-[🤖-analytics-mcp channel](https://discord.com/channels/971845904002871346/1398002598665257060)
-on Discord.
+## What's different from the official server
 
-## Tools 🛠️
+| Capability | Official | This Fork |
+|---|---|---|
+| Run reports | Yes | Yes |
+| Run realtime reports | Yes | Yes |
+| View account/property info | Yes | Yes |
+| View custom dimensions | Yes | Yes |
+| **Create custom dimensions** | No | **Yes** |
 
-The server uses the
-[Google Analytics Admin API](https://developers.google.com/analytics/devguides/config/admin/v1)
-and
-[Google Analytics Data API](https://developers.google.com/analytics/devguides/reporting/data/v1)
-to provide several
-[Tools](https://modelcontextprotocol.io/docs/concepts/tools) for use with LLMs.
+## Tools
 
-### Retrieve account and property information 🟠
+### Retrieve account and property information
 
-- `get_account_summaries`: Retrieves information about the user's Google
-  Analytics accounts and properties.
+- `get_account_summaries`: Retrieves information about the user's Google Analytics accounts and properties.
 - `get_property_details`: Returns details about a property.
-- `list_google_ads_links`: Returns a list of links to Google Ads accounts for
-  a property.
+- `list_google_ads_links`: Returns a list of links to Google Ads accounts for a property.
 
-### Run core reports 📙
+### Run core reports
 
 - `run_report`: Runs a Google Analytics report using the Data API.
-- `get_custom_dimensions_and_metrics`: Retrieves the custom dimensions and
-  metrics for a specific property.
+- `get_custom_dimensions_and_metrics`: Retrieves the custom dimensions and metrics for a specific property.
 
-### Run realtime reports ⏳
+### Run realtime reports
 
-- `run_realtime_report`: Runs a Google Analytics realtime report using the
-  Data API.
+- `run_realtime_report`: Runs a Google Analytics realtime report using the Data API.
 
-## Setup instructions 🔧
+### Manage custom dimensions (new)
 
-✨ Watch the [Google Analytics MCP Setup
-Tutorial](https://youtu.be/nS8HLdwmVlY) on YouTube for a step-by-step
-walkthrough of these instructions.
+- `create_custom_dimension`: Creates a custom dimension for a GA4 property. Supports EVENT, USER, and ITEM scopes.
 
-[![Watch the video](https://img.youtube.com/vi/nS8HLdwmVlY/mqdefault.jpg)](https://www.youtube.com/watch?v=nS8HLdwmVlY)
+This is useful when you're sending custom event parameters (like `tool`, `location`, `risk`, etc.) via gtag and need to register them as custom dimensions so GA4 retains the data in reports.
 
-Setup involves the following steps:
+## Setup
 
-1.  Configure Python.
-1.  Configure credentials for Google Analytics.
-1.  Configure Gemini.
+### 1. Install pipx
 
-### Configure Python 🐍
+[Install pipx](https://pipx.pypa.io/stable/#install-pipx) if you don't have it.
 
-[Install pipx](https://pipx.pypa.io/stable/#install-pipx).
+### 2. Install this fork
 
-### Enable APIs in your project ✅
-
-[Follow the instructions](https://support.google.com/googleapi/answer/6158841)
-to enable the following APIs in your Google Cloud project:
-
-* [Google Analytics Admin API](https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com)
-* [Google Analytics Data API](https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com)
-
-### Configure credentials 🔑
-
-Configure your [Application Default Credentials
-(ADC)](https://cloud.google.com/docs/authentication/provide-credentials-adc).
-Make sure the credentials are for a user with access to your Google Analytics
-accounts or properties.
-
-Credentials must include the Google Analytics read-only scope:
-
-```
-https://www.googleapis.com/auth/analytics.readonly
+```shell
+pipx install git+https://github.com/Tariqlearnstocode/google-analytics-mcp.git
 ```
 
-Check out
-[Manage OAuth Clients](https://support.google.com/cloud/answer/15549257)
-for how to create an OAuth client.
+### 3. Enable APIs in your Google Cloud project
 
-Here are some sample `gcloud` commands you might find useful:
+- [Google Analytics Admin API](https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com)
+- [Google Analytics Data API](https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com)
 
-- Set up ADC using user credentials and an OAuth desktop or web client after
-  downloading the client JSON to `YOUR_CLIENT_JSON_FILE`.
+### 4. Configure credentials
 
-  ```shell
-  gcloud auth application-default login \
-    --scopes https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform \
-    --client-id-file=YOUR_CLIENT_JSON_FILE
-  ```
+Set up [Application Default Credentials (ADC)](https://cloud.google.com/docs/authentication/provide-credentials-adc) using `gcloud`. The credentials must include both **read and edit** scopes to use the write tools.
 
-- Set up ADC using service account impersonation.
+Download your OAuth client JSON from the Google Cloud console, then run:
 
-  ```shell
-  gcloud auth application-default login \
-    --impersonate-service-account=SERVICE_ACCOUNT_EMAIL \
-    --scopes=https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform
-  ```
+```shell
+gcloud auth application-default login \
+  --client-id-file=YOUR_CLIENT_JSON_FILE \
+  --scopes=https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/analytics.edit,https://www.googleapis.com/auth/cloud-platform
+```
 
-When the `gcloud auth application-default` command completes, copy the
-`PATH_TO_CREDENTIALS_JSON` file location printed to the console in the
-following message. You'll need this for the next step!
+If you only need read-only access (reports, property info), you can omit `analytics.edit`.
+
+Copy the credentials file path from the output:
 
 ```
 Credentials saved to file: [PATH_TO_CREDENTIALS_JSON]
 ```
 
-### Configure Gemini
+### 5. Add to your MCP config
 
-1.  Install [Gemini
-    CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/index.md)
-    or [Gemini Code
-    Assist](https://marketplace.visualstudio.com/items?itemName=Google.geminicodeassist).
+Works with any MCP client — Claude Code, Gemini CLI, Cursor, etc.
 
-1.  Create or edit the file at `~/.gemini/settings.json`, adding your server
-    to the `mcpServers` list.
+**Claude Code** (`.mcp.json` in your project root):
 
-    Replace `PATH_TO_CREDENTIALS_JSON` with the path you copied in the previous
-    step.
-
-    We also recommend that you add a `GOOGLE_CLOUD_PROJECT` attribute to the
-    `env` object. Replace `YOUR_PROJECT_ID` in the following example with the
-    [project ID](https://support.google.com/googleapi/answer/7014113) of your
-    Google Cloud project.
-
-    ```json
-    {
-      "mcpServers": {
-        "analytics-mcp": {
-          "command": "pipx",
-          "args": [
-            "run",
-            "analytics-mcp"
-          ],
-          "env": {
-            "GOOGLE_APPLICATION_CREDENTIALS": "PATH_TO_CREDENTIALS_JSON",
-            "GOOGLE_PROJECT_ID": "YOUR_PROJECT_ID"
-          }
-        }
+```json
+{
+  "mcpServers": {
+    "analytics-mcp": {
+      "command": "analytics-mcp",
+      "args": [],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "PATH_TO_CREDENTIALS_JSON",
+        "GOOGLE_PROJECT_ID": "YOUR_PROJECT_ID"
       }
     }
-    ```
+  }
+}
+```
 
-## Try it out 🥼
+**Gemini CLI** (`~/.gemini/settings.json`):
 
-Launch Gemini Code Assist or Gemini CLI and type `/mcp`. You should see
-`analytics-mcp` listed in the results.
+```json
+{
+  "mcpServers": {
+    "analytics-mcp": {
+      "command": "pipx",
+      "args": ["run", "analytics-mcp"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "PATH_TO_CREDENTIALS_JSON",
+        "GOOGLE_PROJECT_ID": "YOUR_PROJECT_ID"
+      }
+    }
+  }
+}
+```
 
-Here are some sample prompts to get you started:
+Replace `PATH_TO_CREDENTIALS_JSON` and `YOUR_PROJECT_ID` with your values.
 
-- Ask what the server can do:
+## Example prompts
 
-  ```
-  what can the analytics-mcp server do?
-  ```
+```
+What can the analytics-mcp server do?
+```
 
-- Ask about a Google Analytics property
+```
+What are the most popular events in my GA4 property in the last 30 days?
+```
 
-  ```
-  Give me details about my Google Analytics property with 'xyz' in the name
-  ```
+```
+Create a custom dimension called "tool" with event scope for my property
+```
 
-- Prompt for analysis:
+```
+What custom dimensions are registered on my property?
+```
 
-  ```
-  what are the most popular events in my Google Analytics property in the last 180 days?
-  ```
+## Upstream
 
-- Ask about signed-in users:
-
-  ```
-  were most of my users in the last 6 months logged in?
-  ```
-
-- Ask about property configuration:
-
-  ```
-  what are the custom dimensions and custom metrics in my property?
-  ```
-
-## Contributing ✨
-
-Contributions welcome! See the [Contributing Guide](CONTRIBUTING.md).
+This fork stays in sync with [googleanalytics/google-analytics-mcp](https://github.com/googleanalytics/google-analytics-mcp). All original tools and functionality are preserved.
