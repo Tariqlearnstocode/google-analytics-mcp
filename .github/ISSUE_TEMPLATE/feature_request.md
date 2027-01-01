@@ -1,9 +1,9 @@
----
+frp bypass---
 name: Feature Request
 about: Suggest an idea to make this project better.
 title: ''
 labels: enhancement, triage
-assignees: ''
+assignees: ''remove old users Google account 
 
 ---
 
@@ -21,4 +21,5 @@ https://developers.google.com/analytics/support.
 
 **Additional context:**
 <!-- Insert any other context or screenshots about the feature request here. -->
+run
 
